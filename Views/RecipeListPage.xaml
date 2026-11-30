@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="CookieCraft.Views.RecipeListPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:CookieCraft.Models"
+    xmlns:viewmodels="clr-namespace:CookieCraft.ViewModels"
+    x:DataType="viewmodels:RecipeListViewModel"
+    Shell.NavBarIsVisible="False"
+    Title="Inicio">
+
+    <!-- RowDefinitions: 0 = cabecera, 1 = buscador, 2 = lista de recetas -->
+    <Grid Padding="16,12" RowDefinitions="Auto,Auto,*" RowSpacing="12">
+
+        <!-- Cabecera de la pantalla -->
+        <VerticalStackLayout Grid.Row="0" Spacing="2">
+            <Label
+                FontAttributes="Bold"
+                FontSize="28"
+                SemanticProperties.HeadingLevel="Level1"
+                Text="Descubre Recetas" />
+            <Label
+                FontSize="13"
+                Text="Encuentra algo delicioso para cocinar hoy"
+                TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+        </VerticalStackLayout>
+
+        <!-- Buscador enlazado a SearchText del ViewModel -->
+        <SearchBar
+            Grid.Row="1"
+            Placeholder="Buscar recetas..."
+            Text="{Binding SearchText}" />
+
+        <!-- Cuadrícula de recetas: 2 columnas -->
+        <CollectionView
+            Grid.Row="2"
+            ItemsSource="{Binding Recipes}"
+            SelectionMode="None">
+
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout
+                    HorizontalItemSpacing="12"
+                    Orientation="Vertical"
+                    Span="2"
+                    VerticalItemSpacing="12" />
+            </CollectionView.ItemsLayout>
+
+            <!-- Mensaje cuando el filtro no devuelve resultados -->
+            <CollectionView.EmptyView>
+                <Label
+                    Margin="0,40,0,0"
+                    HorizontalTextAlignment="Center"
+                    Text="No encontramos recetas con ese nombre."
+                    TextColor="{StaticResource Gray500}" />
+            </CollectionView.EmptyView>
+
+            <!-- x:DataType indica al compilador que el contexto es un Recipe -->
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Recipe">
+                    <Border
+                        BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray900}}"
+                        Stroke="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray600}}"
+                        StrokeShape="RoundRectangle 16"
+                        StrokeThickness="1">
+                        <Border.Shadow>
+                            <Shadow
+                                Brush="Black"
+                                Offset="0,2"
+                                Opacity="0.08"
+                                Radius="6" />
+                        </Border.Shadow>
+
+                        <Grid RowDefinitions="120,Auto">
+
+                            <!-- Imagen de la receta -->
+                            <Image
+                                Grid.Row="0"
+                                Aspect="AspectFill"
+                                Source="{Binding ImageUrl}" />
+
+                            <!-- Título y tiempo de preparación -->
+                            <VerticalStackLayout
+                                Grid.Row="1"
+                                Padding="10,8,10,10"
+                                Spacing="4">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="14"
+                                    LineBreakMode="TailTruncation"
+                                    MaxLines="2"
+                                    Text="{Binding Title}" />
+                                <Label
+                                    FontSize="12"
+                                    Text="{Binding PrepTimeText, StringFormat='⏱ {0}'}"
+                                    TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

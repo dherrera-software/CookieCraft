@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="CookieCraft.Views.MyRecipesPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Mis Recetas">
+
+    <!-- Pantalla provisional: aquí irán las recetas creadas por el usuario -->
+    <VerticalStackLayout Padding="24" Spacing="8" VerticalOptions="Center">
+        <Label
+            FontAttributes="Bold"
+            FontSize="22"
+            HorizontalTextAlignment="Center"
+            Text="Mis recetas" />
+        <Label
+            FontSize="14"
+            HorizontalTextAlignment="Center"
+            Text="Aún no has creado ninguna receta."
+            TextColor="{StaticResource Gray500}" />
+    </VerticalStackLayout>
+</ContentPage>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="CookieCraft.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:CookieCraft.Views"
+    Title="CookieCraft">
+
+    <!--
+        TabBar = menú inferior con pestañas.
+        Cada ShellContent tiene su propia Route, así que se puede navegar
+        de forma absoluta: //recetas, //home, //favorites y //myrecipes
+    -->
+    <TabBar Route="main">
+
+        <!-- Primera pestaña: recetas reales consumidas desde la API del Dashboard -->
+        <ShellContent
+            Title="Recetas"
+            ContentTemplate="{DataTemplate views:RecetasPage}"
+            Route="recetas" />
+
+        <ShellContent
+            Title="Inicio"
+            ContentTemplate="{DataTemplate views:RecipeListPage}"
+            Route="home" />
+
+        <ShellContent
+            Title="Favoritos"
+            ContentTemplate="{DataTemplate views:FavoritesPage}"
+            Route="favorites" />
+
+        <ShellContent
+            Title="Mis Recetas"
+            ContentTemplate="{DataTemplate views:MyRecipesPage}"
+            Route="myrecipes" />
+
+    </TabBar>
+
+</Shell>

@@ -1,0 +1,31 @@
+@page "/dashboard-prueba"
+
+<PageTitle>Dashboard de prueba</PageTitle>
+
+<h1>Dashboard de prueba</h1>
+
+<p class="text-muted">
+    Página de verificación de DevExpress Blazor. Si el medidor circular se dibuja
+    con colores y etiquetas, la integración (servicios + tema + scripts) funciona.
+</p>
+
+@* DxBarGauge: medidor circular con un valor por barra.
+   StartValue/EndValue definen el rango y BaseValue el punto de partida de cada barra. *@
+<DxBarGauge Width="100%"
+            Height="420px"
+            StartValue="0"
+            EndValue="100"
+            BaseValue="30"
+            Values="@_values">
+    <DxBarGaugeLegendSettings Visible="true"
+                              ItemCaptions="@_captions" />
+    <DxBarGaugeLabelSettings Visible="true" />
+</DxBarGauge>
+
+@code {
+    // Valores de ejemplo dentro del rango 0-100.
+    private readonly double[] _values = { 82, 64, 47, 28 };
+
+    // Una etiqueta por valor, en el mismo orden.
+    private readonly string[] _captions = { "Ventas", "Marketing", "Soporte", "Logística" };
+}

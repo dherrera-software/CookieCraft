@@ -1,0 +1,37 @@
+using System.Net.Http.Json;
+using CookieCraft.Shared.Models;
+
+namespace CookieCraft.Services;
+
+/// <summary>
+/// Servicio que consume la API de recetas del Dashboard Blazor usando el DTO compartido.
+/// </summary>
+public class RecetasService
+{
+    // URL base de la API del Dashboard. Cambia SOLO esta constante en tu entorno:
+    //   - Windows (mismo PC):        http://localhost:5149
+    //   - Emulador Android:          http://10.0.2.2:5149
+    //   - Dispositivo físico en LAN: http://192.168.1.12:5149  (IP del PC)
+    // El Dashboard debe escuchar en 0.0.0.0 para aceptar conexiones desde fuera.
+    public const string ApiBaseUrl = "http://192.168.1.12:5149";
+
+    private readonly HttpClient _httpClient;
+
+    // El HttpClient se configura en MauiProgram.cs con esta BaseAddress.
+    public RecetasService(HttpClient httpClient)
+    {
+        _httpClient = httpClient;
+    }
+
+    /// <summary>
+    /// Descarga las recetas de /api/recetas y las deserializa al modelo compartido.
+    /// </summary>
+    public async Task<List<Receta>> GetRecetasAsync(CancellationToken cancellationToken = default)
+    {
+        var recetas = await _httpClient.GetFromJsonAsync<List<Receta>>(
+            "api/recetas", cancellationToken);
+
+        // GetFromJsonAsync puede devolver null si el cuerpo es "null".
+        return recetas ?? new List<Receta>();
+    }
+}

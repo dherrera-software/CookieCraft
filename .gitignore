@@ -1,0 +1,52 @@
+# ============================================================
+# CookieCraft - Archivos que NO deben versionarse
+# ============================================================
+
+# Herramientas de IA y Agentes
+.cursor/
+.claude/
+.aider*
+.codeium/
+.copilot/
+
+# Configuraciones locales de IDE y MCP
+.vscode/
+.idea/
+.vs/
+
+# Archivos temporales de .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Resultados de pruebas y cobertura
+TestResults/
+*.coverage
+*.coveragexml
+
+# Bases de datos locales (SQLite o archivos de prueba)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Archivos de entorno y configuracion local con secretos
+.env
+.env.*
+!.env.example
+appsettings.json
+appsettings.*.json
+!appsettings.Example.json
+
+# Logs y temporales del sistema
+*.log
+.DS_Store
+Thumbs.db
+
+# Artefactos de publicacion
+publish/
+*.nupkg

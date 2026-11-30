@@ -1,0 +1,115 @@
+@page "/dashboard-recetas"
+@rendermode InteractiveServer
+@using CookieCraft.Shared.Models
+@inject IHttpClientFactory ClientFactory
+@inject NavigationManager NavManager
+
+<PageTitle>Mapa de calor de recetas</PageTitle>
+
+<h1>Mapa de calor: recetas por categoría y dificultad</h1>
+
+<p class="text-muted">
+    Datos obtenidos desde <code>/api/recetas</code>. Cada fila es una categoría,
+    cada columna una dificultad y el color indica cuántas recetas hay en esa
+    combinación.
+</p>
+
+@* Mientras llega la respuesta se muestra el estado de carga; si falla, el error.
+   El HeatMap solo se crea cuando ya tenemos la matriz, para evitar un SVG 0x0. *@
+@if (_error is not null)
+{
+    <p class="text-danger">No se pudieron cargar los datos: @_error</p>
+}
+else if (_conteos is null)
+{
+    <p>Cargando recetas reales...</p>
+}
+else if (_categorias.Length == 0)
+{
+    <p>No hay recetas disponibles.</p>
+}
+else
+{
+    <SfHeatMap DataSource="@_conteos"
+               Width="100%"
+               Height="420px">
+        <HeatMapTitleSettings Text="Cantidad de recetas por categoría y dificultad" />
+        <HeatMapXAxis Labels="@_dificultades" />
+        <HeatMapYAxis Labels="@_categorias" />
+        <HeatMapCellSettings ShowLabel="true"
+                             TileType="CellType.Rect" />
+        <HeatMapPaletteSettings Type="PaletteType.Gradient">
+            <HeatMapPalettes>
+                <HeatMapPalette Value="0" Color="#fff3e0" />
+                <HeatMapPalette Value="@(_maxValor / 2.0)" Color="#fb8c00" />
+                <HeatMapPalette Value="@_maxValor" Color="#bf360c" />
+            </HeatMapPalettes>
+        </HeatMapPaletteSettings>
+        <HeatMapLegendSettings Visible="true"
+                               Position="LegendPosition.Bottom" />
+    </SfHeatMap>
+}
+
+@code {
+    // Matriz que espera Syncfusion: filas = categorías, columnas = dificultades.
+    private int[,]? _conteos;
+    private string[] _dificultades = { "Fácil", "Media", "Difícil" };
+    private string[] _categorias = Array.Empty<string>();
+    private int _maxValor = 1;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // El HttpClient de la factoría no trae BaseAddress: en Blazor Server
+            // una URI relativa lanzaría InvalidOperationException. Por eso se
+            // construye la URL absoluta a partir de la BASE de la aplicación.
+            var client = ClientFactory.CreateClient();
+            var url = NavManager.ToAbsoluteUri("api/recetas");
+            var recetas = await client.GetFromJsonAsync<List<Receta>>(url);
+
+            if (recetas is null || recetas.Count == 0)
+            {
+                _conteos = new int[0, _dificultades.Length];
+                return;
+            }
+
+            // Una fila por categoría (ordenadas alfabéticamente) para que el
+            // mapa sea estable aunque cambie el orden de la API.
+            _categorias = recetas
+                .Select(receta => receta.Categoria)
+                .Distinct()
+                .OrderBy(categoria => categoria)
+                .ToArray();
+
+            _conteos = new int[_categorias.Length, _dificultades.Length];
+
+            foreach (var receta in recetas)
+            {
+                var fila = Array.IndexOf(_categorias, receta.Categoria);
+                var columna = Array.FindIndex(
+                    _dificultades,
+                    dificultad => string.Equals(
+                        dificultad,
+                        receta.Dificultad,
+                        StringComparison.OrdinalIgnoreCase));
+
+                if (fila < 0 || columna < 0)
+                {
+                    continue;
+                }
+
+                _conteos[fila, columna]++;
+
+                // El valor máximo define la escala de colores del HeatMap.
+                _maxValor = Math.Max(_maxValor, _conteos[fila, columna]);
+            }
+        }
+        catch (Exception ex)
+        {
+            // Si la API no responde, se muestra el mensaje en lugar del mapa.
+            _error = ex.Message;
+        }
+    }
+}
