@@ -21,6 +21,60 @@ namespace CookieCraft.BlazorDashboard.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("CookieCraft.Shared.Models.Ingrediente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Cantidad")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("RecetaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecetaId");
+
+                    b.ToTable("Ingredientes", (string)null);
+                });
+
+            modelBuilder.Entity("CookieCraft.Shared.Models.Paso", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Instruccion")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("NumeroPaso")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RecetaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecetaId");
+
+                    b.ToTable("Pasos", (string)null);
+                });
+
             modelBuilder.Entity("CookieCraft.Shared.Models.Receta", b =>
                 {
                     b.Property<int>("Id")
@@ -33,6 +87,11 @@ namespace CookieCraft.BlazorDashboard.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("Dificultad")
                         .IsRequired()
@@ -53,6 +112,31 @@ namespace CookieCraft.BlazorDashboard.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Recetas", (string)null);
+                });
+
+            modelBuilder.Entity("CookieCraft.Shared.Models.Ingrediente", b =>
+                {
+                    b.HasOne("CookieCraft.Shared.Models.Receta", null)
+                        .WithMany("Ingredientes")
+                        .HasForeignKey("RecetaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CookieCraft.Shared.Models.Paso", b =>
+                {
+                    b.HasOne("CookieCraft.Shared.Models.Receta", null)
+                        .WithMany("Pasos")
+                        .HasForeignKey("RecetaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CookieCraft.Shared.Models.Receta", b =>
+                {
+                    b.Navigation("Ingredientes");
+
+                    b.Navigation("Pasos");
                 });
 #pragma warning restore 612, 618
         }

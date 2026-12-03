@@ -1,7 +1,21 @@
 ﻿@page "/"
+@inject NavigationManager Navigation
 
-<PageTitle>Home</PageTitle>
+<PageTitle>CookieCraft</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="redirect-home">
+    <p>Abriendo el panel de control...</p>
+</div>
 
-Welcome to your new app.
+@code {
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // La portada del proyecto es el panel de control.
+        // Se usa OnAfterRender para que la navegación ocurra cuando el
+        // circuito interactivo ya está disponible (no durante el prerender).
+        if (firstRender)
+        {
+            Navigation.NavigateTo("/dashboard", replace: true);
+        }
+    }
+}

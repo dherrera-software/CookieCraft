@@ -7,17 +7,11 @@
     Title="CookieCraft">
 
     <!--
-        TabBar = menú inferior con pestañas.
-        Cada ShellContent tiene su propia Route, así que se puede navegar
-        de forma absoluta: //recetas, //home, //favorites y //myrecipes
+        TabBar = menú inferior con 3 pestañas principales.
+        Cada ShellContent tiene su propia Route para navegación absoluta:
+        //home, //recetas, //favorites
     -->
     <TabBar Route="main">
-
-        <!-- Primera pestaña: recetas reales consumidas desde la API del Dashboard -->
-        <ShellContent
-            Title="Recetas"
-            ContentTemplate="{DataTemplate views:RecetasPage}"
-            Route="recetas" />
 
         <ShellContent
             Title="Inicio"
@@ -25,14 +19,14 @@
             Route="home" />
 
         <ShellContent
+            Title="Recetas"
+            ContentTemplate="{DataTemplate views:RecetasPage}"
+            Route="recetas" />
+
+        <ShellContent
             Title="Favoritos"
             ContentTemplate="{DataTemplate views:FavoritesPage}"
             Route="favorites" />
-
-        <ShellContent
-            Title="Mis Recetas"
-            ContentTemplate="{DataTemplate views:MyRecipesPage}"
-            Route="myrecipes" />
 
     </TabBar>
 

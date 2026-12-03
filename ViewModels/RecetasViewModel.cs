@@ -7,64 +7,131 @@ using CookieCraft.Shared.Models;
 namespace CookieCraft.ViewModels;
 
 /// <summary>
-/// ViewModel de la pantalla que muestra las recetas devueltas por la API.
-/// Toda la lógica (carga, errores, reintento) vive aquí, no en el code-behind.
+/// ViewModel de la pantalla de recetas.
+/// Carga desde la API; si falla, muestra datos mock locales para que la UI
+/// siga siendo útil sin depender de la conexión.
 /// </summary>
 public partial class RecetasViewModel : ObservableObject
 {
     private readonly RecetasService _recetasService;
 
     /// <summary>Lista observable enlazada al CollectionView.</summary>
-    public ObservableCollection<Receta> Recetas { get; } = new();
+    public ObservableCollection<RecetaCardItem> Recetas { get; } = new();
 
-    /// <summary>Texto de estado: cargando, número de datos o error.</summary>
+    /// <summary>Texto de estado: cargando, conteo o aviso de datos locales.</summary>
     [ObservableProperty]
-    public partial string Estado { get; set; } = "Cargando recetas desde la API...";
+    public partial string Estado { get; set; } = "Cargando recetas...";
 
     /// <summary>Controla el ActivityIndicator y deshabilita el botón de reintento.</summary>
     [ObservableProperty]
     public partial bool Ocupado { get; set; } = true;
 
+    /// <summary>Indica si se están mostrando datos mock por falta de API.</summary>
+    [ObservableProperty]
+    public partial bool UsandoDatosLocales { get; set; }
+
+    /// <summary>Inverso de Ocupado para ocultar la lista mientras carga.</summary>
+    public bool NoOcupado => !Ocupado;
+
+    partial void OnOcupadoChanged(bool value) => OnPropertyChanged(nameof(NoOcupado));
+
     public RecetasViewModel(RecetasService recetasService)
     {
         _recetasService = recetasService;
 
-        // En MVVM se lanza la carga desde el constructor. El mismo comando se
-        // usa después desde el botón "Reintentar" de la página.
+        // Se lanza la carga inicial; el mismo comando sirve para "Reintentar".
         _ = CargarCommand.ExecuteAsync(null);
     }
 
-    /// <summary>
-    /// Comando generado por CommunityToolkit.Mvvm: expone CargarCommand a la vista.
-    /// </summary>
     [RelayCommand]
     private async Task CargarAsync(CancellationToken cancellationToken)
     {
         Ocupado = true;
-        Estado = "Cargando recetas desde la API...";
+        UsandoDatosLocales = false;
+        Estado = "Cargando recetas...";
 
         try
         {
             var datos = await _recetasService.GetRecetasAsync(cancellationToken);
-
-            Recetas.Clear();
-            foreach (var receta in datos)
-            {
-                Recetas.Add(receta);
-            }
-
+            CargarLista(datos.Select(MapearAItem));
             Estado = datos.Count == 0
-                ? "La API devolvió 0 recetas."
+                ? "No hay recetas disponibles."
                 : $"{datos.Count} recetas cargadas desde la API.";
         }
-        catch (Exception ex)
+        catch
         {
-            // Si la API no está arrancada o la IP es incorrecta, se ve el motivo.
-            Estado = $"Error al cargar: {ex.Message}";
+            // Fallback local: la UI se mantiene funcional sin exponer un error técnico.
+            CargarLista(ObtenerMock().Select(MapearAItem));
+            UsandoDatosLocales = true;
+            Estado = "Mostrando datos locales · API desconectada";
         }
         finally
         {
             Ocupado = false;
         }
     }
+
+    /// <summary>Navega al detalle pasando el id de la receta seleccionada.</summary>
+    [RelayCommand]
+    private static async Task IrADetalleAsync(RecetaCardItem? item)
+    {
+        if (item is null) return;
+        await Shell.Current.GoToAsync($"recetaDetalle?id={item.Id}");
+    }
+
+    private void CargarLista(IEnumerable<RecetaCardItem> items)
+    {
+        Recetas.Clear();
+        foreach (var item in items)
+        {
+            Recetas.Add(item);
+        }
+    }
+
+    private static RecetaCardItem MapearAItem(Receta receta) => new()
+    {
+        Id = receta.Id,
+        Nombre = receta.Nombre,
+        Categoria = receta.Categoria,
+        TiempoPreparacion = receta.TiempoPreparacion,
+        Dificultad = receta.Dificultad,
+        Porciones = receta.Porciones,
+        Icono = ObtenerIcono(receta.Categoria),
+        Descripcion = ObtenerDescripcion(receta)
+    };
+
+    private static string ObtenerIcono(string categoria) =>
+        categoria.Trim().ToLowerInvariant() switch
+        {
+            "postres" => "🍰",
+            "pastas" => "🍝",
+            "ensaladas" => "🥗",
+            "sopas" => "🍲",
+            "bebidas" => "🥤",
+            "carnes" => "🥩",
+            "desayunos" => "🥞",
+            _ => "🍽️"
+        };
+
+    private static string ObtenerDescripcion(Receta receta) =>
+        receta.Categoria.Trim().ToLowerInvariant() switch
+        {
+            "postres" => $"Un dulce irresistible, perfecto para compartir en {receta.Porciones} porciones.",
+            "pastas" => $"Plato reconfortante con sabor casero, listo en {receta.TiempoPreparacion} minutos.",
+            "ensaladas" => $"Opción fresca y ligera, ideal para una comida rápida y balanceada.",
+            "sopas" => $"Calientita y aromática, perfecta para cualquier momento del día.",
+            "bebidas" => $"Refrescante y fácil de preparar para acompañar tus comidas.",
+            "carnes" => $"Receta jugosa y llena de sabor para una comida contundente.",
+            "desayunos" => $"Empieza el día con energía con esta receta sencilla y deliciosa.",
+            _ => $"Receta deliciosa de {receta.Categoria.ToLowerInvariant()}, fácil de preparar en casa."
+        };
+
+    /// <summary>Datos locales de respaldo para mostrar la UI sin la API.</summary>
+    private static List<Receta> ObtenerMock() =>
+    [
+        new() { Id = 1, Nombre = "Galletas de chocolate", Categoria = "Postres", TiempoPreparacion = 45, Dificultad = "Fácil", Porciones = 12 },
+        new() { Id = 2, Nombre = "Pasta carbonara", Categoria = "Pastas", TiempoPreparacion = 25, Dificultad = "Media", Porciones = 4 },
+        new() { Id = 3, Nombre = "Pancakes esponjosos", Categoria = "Postres", TiempoPreparacion = 20, Dificultad = "Fácil", Porciones = 6 },
+        new() { Id = 4, Nombre = "Ensalada fresca", Categoria = "Ensaladas", TiempoPreparacion = 15, Dificultad = "Fácil", Porciones = 2 }
+    ];
 }

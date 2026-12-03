@@ -1,21 +1,152 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="CookieCraft.Views.FavoritesPage"
+    x:Name="PaginaFavoritos"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="Favoritos">
+    xmlns:viewmodels="clr-namespace:CookieCraft.ViewModels"
+    x:DataType="viewmodels:FavoritesViewModel"
+    Shell.NavBarIsVisible="False"
+    Title="Favoritos"
+    BackgroundColor="{AppThemeBinding Light=#F5F7FA, Dark=#121212}">
 
-    <!-- Pantalla provisional: aquí irá la lista de recetas guardadas -->
-    <VerticalStackLayout Padding="24" Spacing="8" VerticalOptions="Center">
+    <Grid Padding="20,16" RowDefinitions="Auto,Auto,*" RowSpacing="14">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="4">
+            <Label
+                FontAttributes="Bold"
+                FontSize="30"
+                Text="Tus favoritos"
+                TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}" />
+            <Label
+                FontSize="14"
+                Text="Las recetas que más te gustan, en un solo lugar"
+                TextColor="{AppThemeBinding Light=#718096, Dark=#A0AEC0}" />
+        </VerticalStackLayout>
+
         <Label
-            FontAttributes="Bold"
-            FontSize="22"
-            HorizontalTextAlignment="Center"
-            Text="Tus favoritos" />
-        <Label
-            FontSize="14"
-            HorizontalTextAlignment="Center"
-            Text="Todavía no has guardado recetas."
-            TextColor="{StaticResource Gray500}" />
-    </VerticalStackLayout>
+            Grid.Row="1"
+            FontSize="13"
+            Text="{Binding Estado}"
+            TextColor="{AppThemeBinding Light=#4A5568, Dark=#CBD5E0}"
+            IsVisible="{Binding NoOcupado}" />
+
+        <Grid Grid.Row="2">
+            <!-- Empty state -->
+            <VerticalStackLayout
+                IsVisible="{Binding EstaVacio}"
+                Padding="0,60"
+                Spacing="10"
+                HorizontalOptions="Center"
+                VerticalOptions="Center">
+                <Label FontSize="48" HorizontalOptions="Center" Text="❤️" />
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="20"
+                    HorizontalTextAlignment="Center"
+                    Text="Aún no tienes favoritos"
+                    TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}" />
+                <Label
+                    FontSize="14"
+                    HorizontalTextAlignment="Center"
+                    Text="Guarda recetas desde el detalle para verlas aquí."
+                    TextColor="{AppThemeBinding Light=#718096, Dark=#A0AEC0}" />
+            </VerticalStackLayout>
+
+            <CollectionView
+                ItemsSource="{Binding Recetas}"
+                SelectionMode="Single"
+                SelectionChangedCommand="{Binding IrADetalleCommand}"
+                SelectionChangedCommandParameter="{Binding SelectedItem, Source={RelativeSource Self}}">
+                <CollectionView.Triggers>
+                    <DataTrigger TargetType="CollectionView" Binding="{Binding EstaVacio}" Value="True">
+                        <Setter Property="IsVisible" Value="False" />
+                    </DataTrigger>
+                </CollectionView.Triggers>
+
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout ItemSpacing="14" Orientation="Vertical" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="viewmodels:RecetaCardItem">
+                        <Border
+                            Padding="0"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                            Stroke="{AppThemeBinding Light=#E8ECF0, Dark=#2D3748}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 18">
+                            <Border.Shadow>
+                                <Shadow Brush="#20000000" Offset="0,4" Radius="14" Opacity="0.10" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    x:DataType="{x:Null}"
+                                    Command="{Binding Source={x:Reference PaginaFavoritos}, Path=BindingContext.IrADetalleCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+
+                            <Grid ColumnDefinitions="92,*">
+                                <Border
+                                    Grid.Column="0"
+                                    BackgroundColor="{AppThemeBinding Light=#FFF7ED, Dark=#2D2418}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 18,0,18,0">
+                                    <Label Text="{Binding Icono}" FontSize="38" HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+
+                                <VerticalStackLayout Grid.Column="1" Padding="16,14" Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <Label
+                                            FontAttributes="Bold"
+                                            FontSize="19"
+                                            Text="{Binding Nombre}"
+                                            TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}"
+                                            LineBreakMode="TailTruncation" />
+                                        <Border Grid.Column="1" Padding="10,4" StrokeThickness="0" StrokeShape="RoundRectangle 20" VerticalOptions="Start">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Dificultad}" Value="Fácil">
+                                                    <Setter Property="BackgroundColor" Value="#DCFCE7" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Dificultad}" Value="Media">
+                                                    <Setter Property="BackgroundColor" Value="#FEF3C7" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Dificultad}" Value="Difícil">
+                                                    <Setter Property="BackgroundColor" Value="#FEE2E2" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Label FontSize="12" FontAttributes="Bold" Text="{Binding Dificultad}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding Dificultad}" Value="Fácil"><Setter Property="TextColor" Value="#166534" /></DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding Dificultad}" Value="Media"><Setter Property="TextColor" Value="#92400E" /></DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding Dificultad}" Value="Difícil"><Setter Property="TextColor" Value="#991B1B" /></DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </Border>
+                                    </Grid>
+
+                                    <Label FontSize="13" Text="{Binding Categoria}" TextColor="#FF6B35" FontAttributes="Bold" />
+                                    <Label FontSize="13" Text="{Binding Descripcion}" TextColor="{AppThemeBinding Light=#64748B, Dark=#A0AEC0}" LineBreakMode="TailTruncation" MaxLines="2" />
+
+                                    <HorizontalStackLayout Spacing="14" Margin="0,4,0,0">
+                                        <Label FontSize="12" Text="{Binding TiempoPreparacion, StringFormat='⏱ {0} min'}" TextColor="{AppThemeBinding Light=#718096, Dark=#A0AEC0}" />
+                                        <Label FontSize="12" Text="{Binding Porciones, StringFormat='🍽 {0} porciones'}" TextColor="{AppThemeBinding Light=#718096, Dark=#A0AEC0}" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <ActivityIndicator
+                IsVisible="{Binding Ocupado}"
+                IsRunning="{Binding Ocupado}"
+                Color="#FF6B35"
+                HeightRequest="48"
+                WidthRequest="48"
+                HorizontalOptions="Center"
+                VerticalOptions="Center" />
+        </Grid>
+    </Grid>
 </ContentPage>

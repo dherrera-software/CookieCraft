@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="CookieCraft.Views.RecetaDetallePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:CookieCraft.Shared.Models"
+    xmlns:viewmodels="clr-namespace:CookieCraft.ViewModels"
+    x:DataType="viewmodels:RecetaDetalleViewModel"
+    Shell.NavBarIsVisible="False"
+    Title="Detalle"
+    BackgroundColor="{AppThemeBinding Light=#F5F7FA, Dark=#121212}">
+
+    <Grid>
+        <ScrollView IsVisible="{Binding NoOcupado}">
+            <VerticalStackLayout Padding="20,16,20,32" Spacing="16">
+
+                <!-- Volver -->
+                <Button
+                    Text="← Volver"
+                    Command="{Binding VolverCommand}"
+                    HorizontalOptions="Start"
+                    BackgroundColor="Transparent"
+                    TextColor="#FF6B35"
+                    FontAttributes="Bold"
+                    Padding="0"
+                    FontSize="14" />
+
+                <!-- Banner mock -->
+                <Border
+                    IsVisible="{Binding UsandoDatosLocales}"
+                    Padding="12,10"
+                    BackgroundColor="{AppThemeBinding Light=#FFF7ED, Dark=#3B2A1A}"
+                    Stroke="{AppThemeBinding Light=#FED7AA, Dark=#7C2D12}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12">
+                    <Label
+                        FontSize="13"
+                        Text="ℹ️ Mostrando datos locales · API desconectada"
+                        TextColor="{AppThemeBinding Light=#9A3412, Dark=#FDBA74}" />
+                </Border>
+
+                <!-- Error -->
+                <Label
+                    Text="{Binding MensajeError}"
+                    TextColor="#DC2626"
+                    IsVisible="{Binding MensajeError, TargetNullValue=False}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding MensajeError}" Value="{x:Null}">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+
+                <!-- Cabecera de receta -->
+                <VerticalStackLayout Spacing="8" IsVisible="{Binding TieneReceta}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label
+                            Text="{Binding Receta.Nombre}"
+                            FontSize="32"
+                            FontAttributes="Bold"
+                            TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}"
+                            LineBreakMode="WordWrap" />
+                        <Button
+                            Grid.Column="1"
+                            Text="{Binding IconoFavorito}"
+                            Command="{Binding ToggleFavoritoCommand}"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                            BorderColor="{AppThemeBinding Light=#E8ECF0, Dark=#2D3748}"
+                            BorderWidth="1"
+                            CornerRadius="22"
+                            HeightRequest="44"
+                            WidthRequest="44"
+                            Padding="0"
+                            FontSize="22"
+                            VerticalOptions="Start"
+                            SemanticProperties.Description="{Binding TextoFavorito}" />
+                    </Grid>
+                    <Label
+                        Text="{Binding Receta.Descripcion}"
+                        FontSize="15"
+                        TextColor="{AppThemeBinding Light=#4A5568, Dark=#CBD5E0}"
+                        LineBreakMode="WordWrap" />
+
+                    <HorizontalStackLayout Spacing="10" Margin="0,4,0,0">
+                        <Border Padding="10,4" StrokeThickness="0" StrokeShape="RoundRectangle 20" BackgroundColor="#FFF7ED">
+                            <Label FontSize="12" FontAttributes="Bold" TextColor="#C2410C" Text="{Binding Receta.Categoria}" />
+                        </Border>
+                        <Border Padding="10,4" StrokeThickness="0" StrokeShape="RoundRectangle 20" BackgroundColor="#EDF2F7">
+                            <Label FontSize="12" FontAttributes="Bold" TextColor="#4A5568" Text="{Binding Receta.TiempoPreparacion, StringFormat='{0} min'}" />
+                        </Border>
+                        <Border Padding="10,4" StrokeThickness="0" StrokeShape="RoundRectangle 20" BackgroundColor="#EDF2F7">
+                            <Label FontSize="12" FontAttributes="Bold" TextColor="#4A5568" Text="{Binding Receta.Porciones, StringFormat='{0} porciones'}" />
+                        </Border>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+
+                <!-- Ingredientes -->
+                <Border
+                    IsVisible="{Binding TieneReceta}"
+                    Padding="18"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    Stroke="{AppThemeBinding Light=#E8ECF0, Dark=#2D3748}"
+                    StrokeShape="RoundRectangle 16">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Ingredientes" FontSize="20" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}" />
+                        <VerticalStackLayout
+                            BindableLayout.ItemsSource="{Binding Receta.Ingredientes}"
+                            Spacing="10">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:Ingrediente">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                        <Label Text="•" FontSize="16" TextColor="#FF6B35" VerticalOptions="Start" />
+                                        <Label Grid.Column="1" FontSize="14" TextColor="{AppThemeBinding Light=#2D3748, Dark=#E2E8F0}">
+                                            <Label.FormattedText>
+                                                <FormattedString>
+                                                    <Span Text="{Binding Cantidad}" FontAttributes="Bold" />
+                                                    <Span Text=" — " />
+                                                    <Span Text="{Binding Nombre}" />
+                                                </FormattedString>
+                                            </Label.FormattedText>
+                                        </Label>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Preparación -->
+                <Border
+                    IsVisible="{Binding TieneReceta}"
+                    Padding="18"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    Stroke="{AppThemeBinding Light=#E8ECF0, Dark=#2D3748}"
+                    StrokeShape="RoundRectangle 16">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Preparación" FontSize="20" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}" />
+                        <VerticalStackLayout
+                            BindableLayout.ItemsSource="{Binding Receta.Pasos}"
+                            Spacing="14">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:Paso">
+                                    <Grid ColumnDefinitions="32,*" ColumnSpacing="12">
+                                        <Border
+                                            HeightRequest="30"
+                                            WidthRequest="30"
+                                            BackgroundColor="#FF6B35"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 15"
+                                            VerticalOptions="Start"
+                                            HorizontalOptions="Center">
+                                            <Label
+                                                Text="{Binding NumeroPaso}"
+                                                TextColor="White"
+                                                FontAttributes="Bold"
+                                                FontSize="13"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center" />
+                                        </Border>
+                                        <Label
+                                            Grid.Column="1"
+                                            Text="{Binding Instruccion}"
+                                            FontSize="14"
+                                            TextColor="{AppThemeBinding Light=#2D3748, Dark=#E2E8F0}"
+                                            LineBreakMode="WordWrap" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Cargando -->
+        <VerticalStackLayout
+            IsVisible="{Binding Ocupado}"
+            HorizontalOptions="Center"
+            VerticalOptions="Center"
+            Spacing="12">
+            <ActivityIndicator IsRunning="{Binding Ocupado}" Color="#FF6B35" HeightRequest="48" WidthRequest="48" />
+            <Label Text="Cargando receta..." FontSize="14" TextColor="{AppThemeBinding Light=#718096, Dark=#A0AEC0}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

@@ -1,84 +1,262 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="CookieCraft.Views.RecetasPage"
+    x:Name="PaginaRecetas"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:models="clr-namespace:CookieCraft.Shared.Models"
     xmlns:viewmodels="clr-namespace:CookieCraft.ViewModels"
     x:DataType="viewmodels:RecetasViewModel"
     Shell.NavBarIsVisible="False"
-    Title="Recetas">
+    Title="Recetas"
+    BackgroundColor="{AppThemeBinding Light=#F5F7FA, Dark=#121212}">
 
-    <Grid Padding="16,12" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12">
+    <Grid Padding="20,16" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="14">
 
-        <!-- Cabecera -->
-        <VerticalStackLayout Grid.Row="0" Spacing="2">
+        <!-- Encabezado atractivo (sin redundar con la pestaña) -->
+        <VerticalStackLayout Grid.Row="0" Spacing="4">
             <Label
                 FontAttributes="Bold"
-                FontSize="28"
-                SemanticProperties.HeadingLevel="Level1"
-                Text="Recetas desde la API" />
+                FontSize="30"
+                Text="Descubre nuevas recetas"
+                TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}" />
             <Label
-                FontSize="13"
-                Text="Datos compartidos con el Dashboard Blazor"
-                TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+                FontSize="14"
+                Text="Ideas deliciosas para cocinar hoy"
+                TextColor="{AppThemeBinding Light=#718096, Dark=#A0AEC0}" />
         </VerticalStackLayout>
 
-        <!-- Estado de carga / error / número de registros -->
-        <HorizontalStackLayout Grid.Row="1" Spacing="10">
-            <ActivityIndicator IsRunning="{Binding Ocupado}" IsVisible="{Binding Ocupado}" />
+        <!-- Banner sutil cuando se usan datos locales -->
+        <Border
+            Grid.Row="1"
+            IsVisible="{Binding UsandoDatosLocales}"
+            Padding="12,10"
+            BackgroundColor="{AppThemeBinding Light=#FFF7ED, Dark=#3B2A1A}"
+            Stroke="{AppThemeBinding Light=#FED7AA, Dark=#7C2D12}"
+            StrokeThickness="1"
+            StrokeShape="RoundRectangle 12">
+            <HorizontalStackLayout Spacing="8">
+                <Label FontSize="14" Text="ℹ️" VerticalOptions="Center" />
+                <Label
+                    FontSize="13"
+                    Text="{Binding Estado}"
+                    TextColor="{AppThemeBinding Light=#9A3412, Dark=#FDBA74}"
+                    VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </Border>
+
+        <!-- Barra de estado + reintento -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <Label
                 FontSize="13"
                 Text="{Binding Estado}"
-                VerticalOptions="Center" />
+                IsVisible="{Binding NoOcupado}"
+                TextColor="{AppThemeBinding Light=#4A5568, Dark=#CBD5E0}"
+                VerticalOptions="Center"
+                LineBreakMode="TailTruncation">
+                <Label.Triggers>
+                    <!-- Oculta el estado duplicado cuando el banner local ya lo muestra -->
+                    <DataTrigger TargetType="Label" Binding="{Binding UsandoDatosLocales}" Value="True">
+                        <Setter Property="IsVisible" Value="False" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
             <Button
+                Grid.Column="1"
                 Command="{Binding CargarCommand}"
-                Text="Reintentar" />
-        </HorizontalStackLayout>
+                IsEnabled="{Binding NoOcupado}"
+                Text="Reintentar"
+                BackgroundColor="#FF6B35"
+                TextColor="White"
+                CornerRadius="10"
+                Padding="16,8"
+                FontSize="13"
+                FontAttributes="Bold" />
+        </Grid>
 
-        <!-- Lista de recetas con bindings compilados -->
-        <CollectionView
-            Grid.Row="3"
-            ItemsSource="{Binding Recetas}"
-            SelectionMode="None">
+        <!-- Contenido: lista + overlay de carga -->
+        <Grid Grid.Row="3">
 
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:Receta">
-                    <Border
-                        Padding="14"
-                        Margin="0,0,0,8"
-                        BackgroundColor="{AppThemeBinding Light=White, Dark=#252525}"
-                        Stroke="#DDDDDD"
-                        StrokeShape="RoundRectangle 10">
-                        <VerticalStackLayout Spacing="4">
-                            <Label
-                                FontAttributes="Bold"
-                                FontSize="17"
-                                Text="{Binding Nombre}" />
-                            <Label
-                                FontSize="13"
-                                Text="{Binding Categoria, StringFormat='Categoría: {0}'}" />
-                            <Label
-                                FontSize="13"
-                                Text="{Binding Dificultad, StringFormat='Dificultad: {0}'}" />
-                            <Label
-                                FontSize="13"
-                                Text="{Binding TiempoPreparacion, StringFormat='Tiempo: {0} min'}" />
-                            <Label
-                                FontSize="13"
-                                Text="{Binding Porciones, StringFormat='Porciones: {0}'}" />
-                        </VerticalStackLayout>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
+            <CollectionView
+                IsVisible="{Binding NoOcupado}"
+                ItemsSource="{Binding Recetas}"
+                SelectionMode="Single"
+                SelectionChangedCommand="{Binding IrADetalleCommand}"
+                SelectionChangedCommandParameter="{Binding SelectedItem, Source={RelativeSource Self}}">
 
-            <CollectionView.EmptyView>
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout ItemSpacing="14" Orientation="Vertical" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="viewmodels:RecetaCardItem">
+                        <Border
+                            Padding="0"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                            Stroke="{AppThemeBinding Light=#E8ECF0, Dark=#2D3748}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 18">
+
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    x:DataType="{x:Null}"
+                                    Command="{Binding Source={x:Reference PaginaRecetas}, Path=BindingContext.IrADetalleCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+
+                            <Border.Shadow>
+                                <Shadow
+                                    Brush="#20000000"
+                                    Offset="0,4"
+                                    Radius="14"
+                                    Opacity="0.10" />
+                            </Border.Shadow>
+
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup Name="CommonStates">
+                                    <VisualState Name="Normal" />
+                                    <VisualState Name="Selected">
+                                        <VisualState.Setters>
+                                            <Setter Property="Stroke" Value="#FF6B35" />
+                                            <Setter Property="StrokeThickness" Value="2" />
+                                            <Setter Property="BackgroundColor"
+                                                    Value="{AppThemeBinding Light=#FFF8F5, Dark=#2A211D}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+
+                            <Grid ColumnDefinitions="92,*" ColumnSpacing="0">
+
+                                <!-- Icono/placeholder visual por categoría -->
+                                <Border
+                                    Grid.Column="0"
+                                    BackgroundColor="{AppThemeBinding Light=#FFF7ED, Dark=#2D2418}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 18,0,18,0">
+                                    <Label
+                                        Text="{Binding Icono}"
+                                        FontSize="38"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center" />
+                                </Border>
+
+                                <!-- Contenido de la tarjeta -->
+                                <VerticalStackLayout
+                                    Grid.Column="1"
+                                    Padding="16,14"
+                                    Spacing="6">
+
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <Label
+                                            FontAttributes="Bold"
+                                            FontSize="19"
+                                            Text="{Binding Nombre}"
+                                            TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}"
+                                            LineBreakMode="TailTruncation" />
+
+                                        <!-- Badge de dificultad -->
+                                        <Border
+                                            Grid.Column="1"
+                                            Padding="10,4"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 20"
+                                            VerticalOptions="Start">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Dificultad}" Value="Fácil">
+                                                    <Setter Property="BackgroundColor" Value="#DCFCE7" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Dificultad}" Value="Media">
+                                                    <Setter Property="BackgroundColor" Value="#FEF3C7" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Dificultad}" Value="Difícil">
+                                                    <Setter Property="BackgroundColor" Value="#FEE2E2" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Label FontSize="12" FontAttributes="Bold" Text="{Binding Dificultad}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding Dificultad}" Value="Fácil">
+                                                        <Setter Property="TextColor" Value="#166534" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding Dificultad}" Value="Media">
+                                                        <Setter Property="TextColor" Value="#92400E" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding Dificultad}" Value="Difícil">
+                                                        <Setter Property="TextColor" Value="#991B1B" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </Border>
+                                    </Grid>
+
+                                    <Label
+                                        FontSize="13"
+                                        Text="{Binding Categoria}"
+                                        TextColor="#FF6B35"
+                                        FontAttributes="Bold" />
+
+                                    <Label
+                                        FontSize="13"
+                                        Text="{Binding Descripcion}"
+                                        TextColor="{AppThemeBinding Light=#64748B, Dark=#A0AEC0}"
+                                        LineBreakMode="TailTruncation"
+                                        MaxLines="2" />
+
+                                    <HorizontalStackLayout Spacing="14" Margin="0,4,0,0">
+                                        <HorizontalStackLayout Spacing="4">
+                                            <Label FontSize="12" Text="⏱" VerticalOptions="Center" />
+                                            <Label
+                                                FontSize="12"
+                                                Text="{Binding TiempoPreparacion, StringFormat='{0} min'}"
+                                                TextColor="{AppThemeBinding Light=#718096, Dark=#A0AEC0}"
+                                                VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+                                        <HorizontalStackLayout Spacing="4">
+                                            <Label FontSize="12" Text="🍽" VerticalOptions="Center" />
+                                            <Label
+                                                FontSize="12"
+                                                Text="{Binding Porciones, StringFormat='{0} porciones'}"
+                                                TextColor="{AppThemeBinding Light=#718096, Dark=#A0AEC0}"
+                                                VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+                                    </HorizontalStackLayout>
+
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="0,60" HorizontalOptions="Center" Spacing="8">
+                        <Label FontSize="40" HorizontalOptions="Center" Text="🍳" />
+                        <Label
+                            FontSize="16"
+                            HorizontalOptions="Center"
+                            Text="Sin recetas por ahora"
+                            TextColor="{AppThemeBinding Light=#718096, Dark=#A0AEC0}" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+            </CollectionView>
+
+            <!-- Overlay de carga centrado -->
+            <VerticalStackLayout
+                IsVisible="{Binding Ocupado}"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                Spacing="12">
+                <ActivityIndicator
+                    IsRunning="{Binding Ocupado}"
+                    Color="#FF6B35"
+                    HeightRequest="48"
+                    WidthRequest="48"
+                    HorizontalOptions="Center" />
                 <Label
+                    FontSize="14"
                     HorizontalOptions="Center"
-                    Text="Sin recetas por ahora"
-                    VerticalOptions="Center" />
-            </CollectionView.EmptyView>
-        </CollectionView>
+                    Text="Cargando recetas..."
+                    TextColor="{AppThemeBinding Light=#718096, Dark=#A0AEC0}" />
+            </VerticalStackLayout>
 
+        </Grid>
     </Grid>
 </ContentPage>

@@ -34,4 +34,13 @@ public class RecetasService
         // GetFromJsonAsync puede devolver null si el cuerpo es "null".
         return recetas ?? new List<Receta>();
     }
+
+    /// <summary>
+    /// Obtiene el detalle de una receta (incluye ingredientes y pasos).
+    /// </summary>
+    public async Task<Receta?> GetRecetaByIdAsync(int id, CancellationToken cancellationToken = default)
+    {
+        return await _httpClient.GetFromJsonAsync<Receta>(
+            $"api/recetas/{id}", cancellationToken);
+    }
 }

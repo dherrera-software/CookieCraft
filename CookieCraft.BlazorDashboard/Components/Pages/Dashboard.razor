@@ -1,0 +1,376 @@
+@page "/dashboard"
+@rendermode InteractiveServer
+@using CookieCraft.Shared.Models
+@inject IHttpClientFactory ClientFactory
+@inject NavigationManager NavManager
+
+<PageTitle>Panel de Control de Recetas · CookieCraft</PageTitle>
+
+<div class="dashboard-page">
+
+    <header class="dashboard-hero">
+        <div class="dashboard-hero__content">
+            <span class="dashboard-eyebrow">
+                <span class="dashboard-eyebrow__dot"></span>
+                CookieCraft · Analytics
+            </span>
+            <h1>Panel de Control de Recetas</h1>
+            <p>
+                Una vista rápida del catálogo: volumen, tiempo medio de preparación,
+                distribución por categoría y concentración por dificultad.
+            </p>
+        </div>
+
+        <div class="dashboard-actions">
+            <span class="dashboard-status">
+                <span class="status-dot @(_error is not null ? "status-dot--error" : _cargando ? "status-dot--loading" : "status-dot--ok")"></span>
+                @if (_error is not null)
+                {
+                    <span>Sin conexión</span>
+                }
+                else if (_cargando)
+                {
+                    <span>Actualizando...</span>
+                }
+                else
+                {
+                    <span>Datos en vivo · @_ultimaActualizacion.ToString("HH:mm")</span>
+                }
+            </span>
+
+            <button type="button" class="dashboard-refresh" @onclick="CargarAsync" disabled="@_cargando">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                    <path d="M21 3v6h-6"></path>
+                </svg>
+                Actualizar
+            </button>
+        </div>
+    </header>
+
+    @if (_error is not null)
+    {
+        <section class="dashboard-alert">
+            <div>
+                <h2>No se pudo cargar el panel</h2>
+                <p>@_error</p>
+            </div>
+            <button type="button" @onclick="CargarAsync" disabled="@_cargando">Reintentar</button>
+        </section>
+    }
+    else if (_cargando)
+    {
+        <section class="dashboard-loading">
+            <span class="dashboard-loader" aria-hidden="true"></span>
+            <div>
+                <strong>Cargando métricas...</strong>
+                <p>Consultando <code>/api/recetas</code></p>
+            </div>
+        </section>
+    }
+    else
+    {
+        <section class="kpi-grid" aria-label="Indicadores del catálogo">
+
+            <article class="kpi-card kpi-card--orange">
+                <div class="kpi-card__top">
+                    <span class="kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path>
+                        </svg>
+                    </span>
+                    <span class="kpi-tag">Catálogo</span>
+                </div>
+                <p class="kpi-label">Total de Recetas</p>
+                <p class="kpi-value">@_totalRecetas</p>
+                <p class="kpi-hint">recetas registradas en SQL Server</p>
+            </article>
+
+            <article class="kpi-card kpi-card--blue">
+                <div class="kpi-card__top">
+                    <span class="kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M12 7v5l3 2"></path>
+                        </svg>
+                    </span>
+                    <span class="kpi-tag">Promedio</span>
+                </div>
+                <p class="kpi-label">Tiempo Promedio</p>
+                <p class="kpi-value">@(_promedioTiempo.ToString("0.#"))<small>min</small></p>
+                <p class="kpi-hint">tiempo medio de preparación</p>
+            </article>
+
+            <article class="kpi-card kpi-card--violet">
+                <div class="kpi-card__top">
+                    <span class="kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                        </svg>
+                    </span>
+                    <span class="kpi-tag">Variedad</span>
+                </div>
+                <p class="kpi-label">Categorías</p>
+                <p class="kpi-value">@_totalCategorias</p>
+                <p class="kpi-hint">familias culinarias distintas</p>
+            </article>
+
+            <article class="kpi-card kpi-card--green">
+                <div class="kpi-card__top">
+                    <span class="kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 6 9 17l-5-5"></path>
+                        </svg>
+                    </span>
+                    <span class="kpi-tag">Accesibles</span>
+                </div>
+                <p class="kpi-label">Recetas Fáciles</p>
+                <p class="kpi-value">@_recetasFaciles</p>
+                <p class="kpi-hint">nivel de dificultad más accesible</p>
+            </article>
+
+        </section>
+
+        <section class="charts-grid">
+
+            <article class="chart-card">
+                <header class="chart-card__header">
+                    <div>
+                        <h2>Recetas por categoría</h2>
+                        <p>Comparación del volumen por familia culinaria.</p>
+                    </div>
+                    <span class="tech-badge tech-badge--bars">Barras</span>
+                </header>
+                <div class="chart-card__body">
+                    @if (_barras.Count > 0)
+                    {
+                        <p class="chart-insight">
+                            Categoría líder: <strong>@_categoriaLider</strong>
+                            <span>· @_categoriaLiderCantidad receta(s)</span>
+                        </p>
+
+                        <div class="bar-chart" role="img" aria-label="Gráfico de barras de recetas por categoría">
+                            <div class="bar-chart__grid">
+                                @for (var i = _maxCategoria; i >= 0; i--)
+                                {
+                                    <div class="bar-chart__gridline">
+                                        <span class="bar-chart__gridlabel">@i</span>
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="bar-chart__bars">
+                                @foreach (var barra in _barras)
+                                {
+                                    var altura = _maxCategoria == 0 ? 0 : (barra.Cantidad * 100.0 / _maxCategoria);
+                                    <div class="bar-chart__col">
+                                        <div class="bar-chart__value">@barra.Cantidad</div>
+                                        <div class="bar-chart__track">
+                                            <div class="bar-chart__bar"
+                                                 style="height:@(altura.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%; background:@barra.Color;">
+                                                <span class="bar-chart__tooltip">
+                                                    <strong>@barra.Categoria</strong>
+                                                    <span>@barra.Cantidad receta(s)</span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="bar-chart__label">@barra.Categoria</div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="chart-empty">No hay categorías para mostrar.</div>
+                    }
+                </div>
+            </article>
+
+            <article class="chart-card">
+                <header class="chart-card__header">
+                    <div>
+                        <h2>Categoría vs. dificultad</h2>
+                        <p>Concentración de recetas en cada combinación.</p>
+                    </div>
+                    <span class="tech-badge tech-badge--syncfusion">Syncfusion</span>
+                </header>
+                <div class="chart-card__body">
+                    @if (_matriz is not null && _categoriasHeatMap.Length > 0)
+                    {
+                        <SfHeatMap DataSource="@_matriz"
+                                   Width="100%"
+                                   Height="360px">
+                            <HeatMapTitleSettings Text="Recetas por categoría y dificultad" />
+                            <HeatMapXAxis Labels="@_dificultades">
+                                <HeatMapXAxisTextStyle Color="#64748b" FontFamily="inherit" />
+                            </HeatMapXAxis>
+                            <HeatMapYAxis Labels="@_categoriasHeatMap">
+                                <HeatMapYAxisTextStyle Color="#64748b" FontFamily="inherit" />
+                            </HeatMapYAxis>
+                            <HeatMapCellSettings ShowLabel="true"
+                                                 TileType="CellType.Rect"
+                                                 Format="{value} receta(s)">
+                                <HeatMapCellTextStyle Color="#1A202C" FontFamily="inherit" FontWeight="700" />
+                            </HeatMapCellSettings>
+                            <HeatMapPaletteSettings Type="PaletteType.Gradient">
+                                <HeatMapPalettes>
+                                    <HeatMapPalette Value="0" Color="#FFF7ED" />
+                                    <HeatMapPalette Value="@(_maxValor / 2.0)" Color="#FF8A4C" />
+                                    <HeatMapPalette Value="@_maxValor" Color="#C2410C" />
+                                </HeatMapPalettes>
+                            </HeatMapPaletteSettings>
+                            <HeatMapTooltipSettings Enable="true">
+                                <HeatMapFont Size="13px" FontFamily="inherit" />
+                            </HeatMapTooltipSettings>
+                            <HeatMapLegendSettings Visible="true"
+                                                   Position="LegendPosition.Bottom" />
+                        </SfHeatMap>
+                    }
+                    else
+                    {
+                        <div class="chart-empty">No hay datos suficientes para el mapa.</div>
+                    }
+                </div>
+            </article>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            <span>CookieCraft · .NET 10</span>
+            <span>Fuente: API minimal <code>/api/recetas</code></span>
+        </footer>
+    }
+</div>
+
+@code {
+    private List<Receta> _recetas = new();
+    private bool _cargando = true;
+    private string? _error;
+    private DateTime _ultimaActualizacion;
+
+    private int _totalRecetas;
+    private double _promedioTiempo;
+    private int _totalCategorias;
+    private int _recetasFaciles;
+
+    private List<BarraCategoria> _barras = new();
+    private int _maxCategoria = 1;
+    private string _categoriaLider = "—";
+    private int _categoriaLiderCantidad;
+
+    // Paleta unificada para los gráficos (misma familia que KPIs/HeatMap).
+    private static readonly string[] _paletaBarras =
+    [
+        "#FF6B35", // naranja principal
+        "#2563EB", // azul
+        "#059669", // verde
+        "#7C3AED", // violeta
+        "#DC2626", // rojo
+        "#0891B2"  // cian
+    ];
+
+    private string[] _dificultades = { "Fácil", "Media", "Difícil" };
+    private string[] _categoriasHeatMap = Array.Empty<string>();
+    private int[,]? _matriz;
+    private int _maxValor = 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Una única llamada alimenta los KPIs y los dos gráficos.
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        _cargando = true;
+        _error = null;
+
+        try
+        {
+            var client = ClientFactory.CreateClient();
+            var url = NavManager.ToAbsoluteUri("api/recetas");
+            var recetas = await client.GetFromJsonAsync<List<Receta>>(url);
+
+            _recetas = recetas ?? new List<Receta>();
+            CalcularMetricas();
+            _ultimaActualizacion = DateTime.Now;
+        }
+        catch (Exception ex)
+        {
+            // Si la API no está disponible, se muestra un estado de error con reintento.
+            _error = ex.Message;
+        }
+        finally
+        {
+            _cargando = false;
+        }
+    }
+
+    private void CalcularMetricas()
+    {
+        _totalRecetas = _recetas.Count;
+        _promedioTiempo = _totalRecetas == 0
+            ? 0
+            : _recetas.Average(receta => receta.TiempoPreparacion);
+        _recetasFaciles = _recetas.Count(receta =>
+            string.Equals(receta.Dificultad, "Fácil", StringComparison.OrdinalIgnoreCase));
+
+        // Barras: categorías ordenadas de mayor a menor cantidad.
+        var porCategoria = _recetas
+            .GroupBy(receta => receta.Categoria)
+            .Select(grupo => new { Categoria = grupo.Key, Cantidad = grupo.Count() })
+            .OrderByDescending(item => item.Cantidad)
+            .ThenBy(item => item.Categoria)
+            .ToList();
+
+        _barras = porCategoria
+            .Select((item, index) => new BarraCategoria(
+                item.Categoria,
+                item.Cantidad,
+                _paletaBarras[index % _paletaBarras.Length]))
+            .ToList();
+
+        _maxCategoria = Math.Max(1, porCategoria.Count == 0 ? 1 : porCategoria.Max(item => item.Cantidad));
+        _categoriaLider = porCategoria.FirstOrDefault()?.Categoria ?? "—";
+        _categoriaLiderCantidad = porCategoria.FirstOrDefault()?.Cantidad ?? 0;
+
+        // HeatMap: categorías alfabéticas contra las tres dificultades fijas.
+        _categoriasHeatMap = _recetas
+            .Select(receta => receta.Categoria)
+            .Distinct()
+            .OrderBy(categoria => categoria)
+            .ToArray();
+        _totalCategorias = _categoriasHeatMap.Length;
+
+        _matriz = new int[_categoriasHeatMap.Length, _dificultades.Length];
+        _maxValor = 1;
+
+        foreach (var receta in _recetas)
+        {
+            var fila = Array.IndexOf(_categoriasHeatMap, receta.Categoria);
+            var columna = Array.FindIndex(_dificultades, dificultad =>
+                string.Equals(dificultad, receta.Dificultad, StringComparison.OrdinalIgnoreCase));
+
+            if (fila < 0 || columna < 0)
+            {
+                continue;
+            }
+
+            _matriz[fila, columna]++;
+            _maxValor = Math.Max(_maxValor, _matriz[fila, columna]);
+        }
+    }
+
+    // DTO local para el gráfico de barras (evita exponer tipos anónimos al markup).
+    private sealed record BarraCategoria(string Categoria, int Cantidad, string Color);
+}

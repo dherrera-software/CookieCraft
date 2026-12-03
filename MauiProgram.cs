@@ -27,11 +27,15 @@ public static class MauiProgram
 		// Servicios: HttpClient tipado apuntando a la API del Dashboard Blazor.
 		builder.Services.AddHttpClient<RecetasService>(client =>
 			client.BaseAddress = new Uri(RecetasService.ApiBaseUrl));
+		builder.Services.AddSingleton<FavoritosService>();
 
 		// ViewModels
 		// Singleton: la lista y el texto de búsqueda se conservan al cambiar de pestaña.
 		builder.Services.AddSingleton<RecipeListViewModel>();
 		builder.Services.AddSingleton<RecetasViewModel>();
+		builder.Services.AddSingleton<FavoritesViewModel>();
+		// Transient: cada navegación al detalle crea un VM limpio con su propio id.
+		builder.Services.AddTransient<RecetaDetalleViewModel>();
 
 		// Vistas: Transient porque Shell las resuelve desde el contenedor
 		// cada vez que crea el contenido de una pestaña (ContentTemplate).
@@ -41,6 +45,7 @@ public static class MauiProgram
 		builder.Services.AddTransient<FavoritesPage>();
 		builder.Services.AddTransient<MyRecipesPage>();
 		builder.Services.AddTransient<RecetasPage>();
+		builder.Services.AddTransient<RecetaDetallePage>();
 
 #if DEBUG
 		builder.Logging.AddDebug();

@@ -12,6 +12,9 @@ public class Receta
     /// <summary>Nombre de la receta (p. ej. "Pasta Carbonara").</summary>
     public string Nombre { get; set; } = string.Empty;
 
+    /// <summary>Descripción corta de la receta.</summary>
+    public string Descripcion { get; set; } = string.Empty;
+
     /// <summary>Familia culinaria (p. ej. "Postres", "Pastas", "Ensaladas").</summary>
     public string Categoria { get; set; } = string.Empty;
 
@@ -23,4 +26,10 @@ public class Receta
 
     /// <summary>Número de porciones que rinde la receta.</summary>
     public int Porciones { get; set; }
+
+    /// <summary>Ingredientes necesarios para preparar la receta.</summary>
+    public List<Ingrediente> Ingredientes { get; set; } = new();
+
+    /// <summary>Pasos ordenados de la preparación.</summary>
+    public List<Paso> Pasos { get; set; } = new();
 }
