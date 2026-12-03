@@ -1,28 +1,61 @@
 @baseUrl = http://localhost:5149
 
-### Listar recetas
+### Listar recetas (liviano)
 GET {{baseUrl}}/api/recetas
 
-### Obtener receta por id (200)
+### Obtener receta por id (200, con ingredientes y pasos)
 GET {{baseUrl}}/api/recetas/1
 
 ### Obtener receta inexistente (404)
 GET {{baseUrl}}/api/recetas/99999
 
-### Crear receta válida (201)
+### Crear receta con ingredientes y pasos (201)
 POST {{baseUrl}}/api/recetas
 Content-Type: application/json
 
 {
-  "id": 999,
   "nombre": "Tarta de manzana",
+  "descripcion": "Tarta casera con manzanas caramelizadas.",
   "categoria": "Postres",
   "tiempoPreparacion": 50,
   "dificultad": "Media",
-  "porciones": 8
+  "porciones": 8,
+  "ingredientes": [
+    { "nombre": "Manzana", "cantidad": 3, "unidad": "unidad" },
+    { "nombre": "Harina", "cantidad": 250, "unidad": "g" },
+    { "nombre": "Mantequilla", "cantidad": 100, "unidad": "g" }
+  ],
+  "pasos": [
+    { "orden": 1, "texto": "Pela y corta las manzanas en láminas finas." },
+    { "orden": 2, "texto": "Mezcla harina, mantequilla y azúcar hasta formar una masa." },
+    { "orden": 3, "texto": "Coloca la masa en el molde y distribuye las manzanas encima." },
+    { "orden": 4, "texto": "Hornea a 180 °C durante 35 minutos hasta dorar." }
+  ]
 }
 
-### Crear receta inválida (400)
+### Actualizar receta con ingredientes/pasos (204) - ajusta el id
+PUT {{baseUrl}}/api/recetas/1
+Content-Type: application/json
+
+{
+  "nombre": "Galletas de chocolate",
+  "descripcion": "Galletas crujientes con chocolate.",
+  "categoria": "Postres",
+  "tiempoPreparacion": 40,
+  "dificultad": "Fácil",
+  "porciones": 12,
+  "ingredientes": [
+    { "nombre": "Harina de trigo", "cantidad": 200, "unidad": "g" },
+    { "nombre": "Chispas de chocolate", "cantidad": 180, "unidad": "g" }
+  ],
+  "pasos": [
+    { "orden": 1, "texto": "Precalienta el horno a 180 °C." },
+    { "orden": 2, "texto": "Mezcla los ingredientes secos y agrega las chispas." },
+    { "orden": 3, "texto": "Forma bolitas y hornea 12 minutos." }
+  ]
+}
+
+### Crear receta inválida (400) - validación de ingredientes/pasos
 POST {{baseUrl}}/api/recetas
 Content-Type: application/json
 
@@ -31,20 +64,13 @@ Content-Type: application/json
   "categoria": "",
   "tiempoPreparacion": 0,
   "dificultad": "Imposible",
-  "porciones": -1
-}
-
-### Actualizar receta existente (204) - ajusta el id
-PUT {{baseUrl}}/api/recetas/1
-Content-Type: application/json
-
-{
-  "id": 999,
-  "nombre": "Galletas de chocolate actualizadas",
-  "categoria": "Postres",
-  "tiempoPreparacion": 40,
-  "dificultad": "Fácil",
-  "porciones": 10
+  "porciones": -1,
+  "ingredientes": [
+    { "nombre": "", "cantidad": 0, "unidad": "" }
+  ],
+  "pasos": [
+    { "orden": 1, "texto": "" }
+  ]
 }
 
 ### Actualizar receta inexistente (404)
@@ -56,7 +82,9 @@ Content-Type: application/json
   "categoria": "Postres",
   "tiempoPreparacion": 10,
   "dificultad": "Fácil",
-  "porciones": 2
+  "porciones": 2,
+  "ingredientes": [],
+  "pasos": []
 }
 
 ### Eliminar receta (204) - ajusta el id
