@@ -3,7 +3,7 @@ namespace CookieCraft.Shared.Models;
 /// <summary>
 /// Paso de preparación dentro de una receta.
 /// </summary>
-public class Paso
+public class PasoReceta
 {
     public int Id { get; set; }
 
@@ -11,8 +11,8 @@ public class Paso
     public int RecetaId { get; set; }
 
     /// <summary>Orden del paso en la preparación (1, 2, 3...).</summary>
-    public int NumeroPaso { get; set; }
+    public int Orden { get; set; }
 
-    /// <summary>Instrucción a realizar en este paso.</summary>
-    public string Instruccion { get; set; } = string.Empty;
+    /// <summary>Texto/instrucción del paso.</summary>
+    public string Texto { get; set; } = string.Empty;
 }

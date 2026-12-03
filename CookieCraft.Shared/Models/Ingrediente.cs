@@ -13,6 +13,9 @@ public class Ingrediente
     /// <summary>Nombre del ingrediente (p. ej. "Harina").</summary>
     public string Nombre { get; set; } = string.Empty;
 
-    /// <summary>Cantidad con unidad (p. ej. "200 g", "2 unidades").</summary>
-    public string Cantidad { get; set; } = string.Empty;
+    /// <summary>Cantidad numérica del ingrediente.</summary>
+    public decimal Cantidad { get; set; }
+
+    /// <summary>Unidad de medida (p. ej. "g", "ml", "taza", "unidad").</summary>
+    public string Unidad { get; set; } = string.Empty;
 }

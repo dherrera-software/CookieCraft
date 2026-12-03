@@ -16,7 +16,7 @@ public class CookieCraftDbContext : DbContext
 
     public DbSet<Receta> Recetas => Set<Receta>();
     public DbSet<Ingrediente> Ingredientes => Set<Ingrediente>();
-    public DbSet<Paso> Pasos => Set<Paso>();
+    public DbSet<PasoReceta> Pasos => Set<PasoReceta>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -47,14 +47,19 @@ public class CookieCraftDbContext : DbContext
             entity.ToTable("Ingredientes");
             entity.HasKey(i => i.Id);
             entity.Property(i => i.Nombre).HasMaxLength(100).IsRequired();
-            entity.Property(i => i.Cantidad).HasMaxLength(50).IsRequired();
+            entity.Property(i => i.Cantidad).HasColumnType("decimal(10,2)").IsRequired();
+            entity.Property(i => i.Unidad).HasMaxLength(20).IsRequired();
         });
 
-        modelBuilder.Entity<Paso>(entity =>
+        modelBuilder.Entity<PasoReceta>(entity =>
         {
             entity.ToTable("Pasos");
             entity.HasKey(p => p.Id);
-            entity.Property(p => p.Instruccion).HasMaxLength(1000).IsRequired();
+            entity.Property(p => p.Orden).IsRequired();
+            entity.Property(p => p.Texto).HasMaxLength(500).IsRequired();
+
+            // Evita dos pasos con el mismo orden dentro de la misma receta.
+            entity.HasIndex(p => new { p.RecetaId, p.Orden }).IsUnique();
         });
     }
 }

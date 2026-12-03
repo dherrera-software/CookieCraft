@@ -62,23 +62,35 @@ if (app.Environment.IsDevelopment())
         db.Recetas.AddRange(ObtenerRecetasSemilla());
         db.SaveChanges();
     }
-    else if (!db.Ingredientes.Any())
+    else
     {
-        // La BD ya tenía recetas de la migración anterior: se completan con
-        // descripción, ingredientes y pasos sin duplicar registros.
+        // Completa recetas existentes que no tengan ingredientes o pasos.
         var semillas = ObtenerRecetasSemilla();
         var existentes = db.Recetas.Include(r => r.Ingredientes).Include(r => r.Pasos).ToList();
+        var cambio = false;
         foreach (var receta in existentes)
         {
             var semilla = semillas.FirstOrDefault(s =>
                 string.Equals(s.Nombre, receta.Nombre, StringComparison.OrdinalIgnoreCase));
             if (semilla is null) continue;
 
-            receta.Descripcion = semilla.Descripcion;
-            if (receta.Ingredientes.Count == 0) receta.Ingredientes.AddRange(semilla.Ingredientes);
-            if (receta.Pasos.Count == 0) receta.Pasos.AddRange(semilla.Pasos);
+            if (string.IsNullOrWhiteSpace(receta.Descripcion))
+            {
+                receta.Descripcion = semilla.Descripcion;
+                cambio = true;
+            }
+            if (receta.Ingredientes.Count == 0)
+            {
+                receta.Ingredientes.AddRange(semilla.Ingredientes);
+                cambio = true;
+            }
+            if (receta.Pasos.Count == 0)
+            {
+                receta.Pasos.AddRange(semilla.Pasos);
+                cambio = true;
+            }
         }
-        db.SaveChanges();
+        if (cambio) db.SaveChanges();
     }
 }
 
@@ -116,15 +128,15 @@ static List<Receta> ObtenerRecetasSemilla() =>
         Porciones = 12,
         Ingredientes =
         [
-            new() { Nombre = "Harina de trigo", Cantidad = "200 g" },
-            new() { Nombre = "Chispas de chocolate", Cantidad = "150 g" },
-            new() { Nombre = "Mantequilla", Cantidad = "120 g" }
+            new() { Nombre = "Harina de trigo", Cantidad = 200, Unidad = "g" },
+            new() { Nombre = "Chispas de chocolate", Cantidad = 150, Unidad = "g" },
+            new() { Nombre = "Mantequilla", Cantidad = 120, Unidad = "g" }
         ],
         Pasos =
         [
-            new() { NumeroPaso = 1, Instruccion = "Precalienta el horno a 180 °C y prepara una bandeja con papel para hornear." },
-            new() { NumeroPaso = 2, Instruccion = "Mezcla la mantequilla con el azúcar, agrega la harina y las chispas de chocolate." },
-            new() { NumeroPaso = 3, Instruccion = "Forma bolitas, colócalas en la bandeja y hornea 12 minutos hasta dorar." }
+            new() { Orden = 1, Texto = "Precalienta el horno a 180 °C y prepara una bandeja con papel para hornear." },
+            new() { Orden = 2, Texto = "Mezcla la mantequilla con el azúcar, agrega la harina y las chispas de chocolate." },
+            new() { Orden = 3, Texto = "Forma bolitas, colócalas en la bandeja y hornea 12 minutos hasta dorar." }
         ]
     },
     new Receta
@@ -137,15 +149,15 @@ static List<Receta> ObtenerRecetasSemilla() =>
         Porciones = 4,
         Ingredientes =
         [
-            new() { Nombre = "Espagueti", Cantidad = "400 g" },
-            new() { Nombre = "Huevo", Cantidad = "2 unidades" },
-            new() { Nombre = "Panceta", Cantidad = "150 g" }
+            new() { Nombre = "Espagueti", Cantidad = 400, Unidad = "g" },
+            new() { Nombre = "Huevo", Cantidad = 2, Unidad = "unidad" },
+            new() { Nombre = "Panceta", Cantidad = 150, Unidad = "g" }
         ],
         Pasos =
         [
-            new() { NumeroPaso = 1, Instruccion = "Cuece la pasta en agua con sal hasta que quede al dente." },
-            new() { NumeroPaso = 2, Instruccion = "Dora la panceta en una sartén y mezcla los huevos con el queso rallado." },
-            new() { NumeroPaso = 3, Instruccion = "Combina la pasta caliente con la panceta y la mezcla de huevo fuera del fuego." }
+            new() { Orden = 1, Texto = "Cuece la pasta en agua con sal hasta que quede al dente." },
+            new() { Orden = 2, Texto = "Dora la panceta en una sartén y mezcla los huevos con el queso rallado." },
+            new() { Orden = 3, Texto = "Combina la pasta caliente con la panceta y la mezcla de huevo fuera del fuego." }
         ]
     },
     new Receta
@@ -158,15 +170,15 @@ static List<Receta> ObtenerRecetasSemilla() =>
         Porciones = 6,
         Ingredientes =
         [
-            new() { Nombre = "Harina", Cantidad = "180 g" },
-            new() { Nombre = "Leche", Cantidad = "240 ml" },
-            new() { Nombre = "Huevo", Cantidad = "1 unidad" }
+            new() { Nombre = "Harina", Cantidad = 180, Unidad = "g" },
+            new() { Nombre = "Leche", Cantidad = 240, Unidad = "ml" },
+            new() { Nombre = "Huevo", Cantidad = 1, Unidad = "unidad" }
         ],
         Pasos =
         [
-            new() { NumeroPaso = 1, Instruccion = "Mezcla harina, leche, huevo y una pizca de sal hasta obtener una masa homogénea." },
-            new() { NumeroPaso = 2, Instruccion = "Vierte porciones en una sartén caliente ligeramente engrasada." },
-            new() { NumeroPaso = 3, Instruccion = "Cocina por ambos lados hasta que estén dorados y sirve con tu topping favorito." }
+            new() { Orden = 1, Texto = "Mezcla harina, leche, huevo y una pizca de sal hasta obtener una masa homogénea." },
+            new() { Orden = 2, Texto = "Vierte porciones en una sartén caliente ligeramente engrasada." },
+            new() { Orden = 3, Texto = "Cocina por ambos lados hasta que estén dorados y sirve con tu topping favorito." }
         ]
     },
     new Receta
@@ -179,15 +191,15 @@ static List<Receta> ObtenerRecetasSemilla() =>
         Porciones = 2,
         Ingredientes =
         [
-            new() { Nombre = "Lechuga", Cantidad = "1 unidad" },
-            new() { Nombre = "Tomate", Cantidad = "2 unidades" },
-            new() { Nombre = "Aceite de oliva", Cantidad = "2 cucharadas" }
+            new() { Nombre = "Lechuga", Cantidad = 1, Unidad = "unidad" },
+            new() { Nombre = "Tomate", Cantidad = 2, Unidad = "unidad" },
+            new() { Nombre = "Aceite de oliva", Cantidad = 2, Unidad = "cucharada" }
         ],
         Pasos =
         [
-            new() { NumeroPaso = 1, Instruccion = "Lava y corta la lechuga y los tomates en trozos medianos." },
-            new() { NumeroPaso = 2, Instruccion = "Coloca los vegetales en un bol amplio y agrega sal al gusto." },
-            new() { NumeroPaso = 3, Instruccion = "Aliña con aceite de oliva, mezcla suavemente y sirve al momento." }
+            new() { Orden = 1, Texto = "Lava y corta la lechuga y los tomates en trozos medianos." },
+            new() { Orden = 2, Texto = "Coloca los vegetales en un bol amplio y agrega sal al gusto." },
+            new() { Orden = 3, Texto = "Aliña con aceite de oliva, mezcla suavemente y sirve al momento." }
         ]
     }
 ];

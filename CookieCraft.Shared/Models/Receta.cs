@@ -31,5 +31,5 @@ public class Receta
     public List<Ingrediente> Ingredientes { get; set; } = new();
 
     /// <summary>Pasos ordenados de la preparación.</summary>
-    public List<Paso> Pasos { get; set; } = new();
+    public List<PasoReceta> Pasos { get; set; } = new();
 }
