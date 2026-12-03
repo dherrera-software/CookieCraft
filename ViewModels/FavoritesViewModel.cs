@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CookieCraft.Services;
-using CookieCraft.Shared.Models;
+using CookieCraft.Shared.Dtos;
 
 namespace CookieCraft.ViewModels;
 
@@ -54,7 +54,7 @@ public partial class FavoritesViewModel : ObservableObject
                 return;
             }
 
-            List<Receta> fuente;
+            List<RecetaDto> fuente;
             try
             {
                 var todas = await _recetasService.GetRecetasAsync(cancellationToken);
@@ -90,7 +90,7 @@ public partial class FavoritesViewModel : ObservableObject
         await Shell.Current.GoToAsync($"recetaDetalle?id={item.Id}");
     }
 
-    private static RecetaCardItem MapearAItem(Receta receta) => new()
+    private static RecetaCardItem MapearAItem(RecetaDto receta) => new()
     {
         Id = receta.Id,
         Nombre = receta.Nombre,
@@ -110,7 +110,7 @@ public partial class FavoritesViewModel : ObservableObject
         _ => "🍽️"
     };
 
-    private static string ObtenerDescripcion(Receta receta) => receta.Categoria.Trim().ToLowerInvariant() switch
+    private static string ObtenerDescripcion(RecetaDto receta) => receta.Categoria.Trim().ToLowerInvariant() switch
     {
         "postres" => $"Un dulce irresistible, perfecto para compartir en {receta.Porciones} porciones.",
         "pastas" => $"Plato reconfortante con sabor casero, listo en {receta.TiempoPreparacion} minutos.",
@@ -118,7 +118,7 @@ public partial class FavoritesViewModel : ObservableObject
         _ => $"Receta deliciosa de {receta.Categoria.ToLowerInvariant()}, fácil de preparar en casa."
     };
 
-    private static List<Receta> ObtenerMock() =>
+    private static List<RecetaDto> ObtenerMock() =>
     [
         new() { Id = 1, Nombre = "Galletas de chocolate", Categoria = "Postres", TiempoPreparacion = 45, Dificultad = "Fácil", Porciones = 12, Descripcion = "Galletas crujientes por fuera y suaves por dentro, con trozos de chocolate." },
         new() { Id = 2, Nombre = "Pasta carbonara", Categoria = "Pastas", TiempoPreparacion = 25, Dificultad = "Media", Porciones = 4, Descripcion = "Clásica pasta italiana cremosa con huevo, queso y panceta crujiente." },

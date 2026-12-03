@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CookieCraft.Services;
-using CookieCraft.Shared.Models;
+using CookieCraft.Shared.Dtos;
 
 namespace CookieCraft.ViewModels;
 
@@ -135,7 +135,7 @@ public partial class RecetasViewModel : ObservableObject
         }
     }
 
-    private static RecetaCardItem MapearAItem(Receta receta) => new()
+    private static RecetaCardItem MapearAItem(RecetaDto receta) => new()
     {
         Id = receta.Id,
         Nombre = receta.Nombre,
@@ -160,7 +160,7 @@ public partial class RecetasViewModel : ObservableObject
             _ => "🍽️"
         };
 
-    private static string ObtenerDescripcion(Receta receta) =>
+    private static string ObtenerDescripcion(RecetaDto receta) =>
         receta.Categoria.Trim().ToLowerInvariant() switch
         {
             "postres" => $"Un dulce irresistible, perfecto para compartir en {receta.Porciones} porciones.",
@@ -174,7 +174,7 @@ public partial class RecetasViewModel : ObservableObject
         };
 
     /// <summary>Datos locales de respaldo para mostrar la UI sin la API.</summary>
-    private static List<Receta> ObtenerMock() =>
+    private static List<RecetaDto> ObtenerMock() =>
     [
         new() { Id = 1, Nombre = "Galletas de chocolate", Categoria = "Postres", TiempoPreparacion = 45, Dificultad = "Fácil", Porciones = 12 },
         new() { Id = 2, Nombre = "Pasta carbonara", Categoria = "Pastas", TiempoPreparacion = 25, Dificultad = "Media", Porciones = 4 },

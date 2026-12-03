@@ -3,7 +3,7 @@
     x:Class="CookieCraft.Views.RecetaDetallePage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:models="clr-namespace:CookieCraft.Shared.Models"
+    xmlns:dtos="clr-namespace:CookieCraft.Shared.Dtos"
     xmlns:viewmodels="clr-namespace:CookieCraft.ViewModels"
     x:DataType="viewmodels:RecetaDetalleViewModel"
     Shell.NavBarIsVisible="False"
@@ -107,14 +107,16 @@
                             BindableLayout.ItemsSource="{Binding Receta.Ingredientes}"
                             Spacing="10">
                             <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="models:Ingrediente">
+                                <DataTemplate x:DataType="dtos:IngredienteDto">
                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                         <Label Text="•" FontSize="16" TextColor="#FF6B35" VerticalOptions="Start" />
                                         <Label Grid.Column="1" FontSize="14" TextColor="{AppThemeBinding Light=#2D3748, Dark=#E2E8F0}">
                                             <Label.FormattedText>
                                                 <FormattedString>
                                                     <Span Text="{Binding Cantidad}" FontAttributes="Bold" />
-                                                    <Span Text=" — " />
+                                                    <Span Text=" " />
+                                                    <Span Text="{Binding Unidad}" FontAttributes="Bold" />
+                                                    <Span Text=" • " />
                                                     <Span Text="{Binding Nombre}" />
                                                 </FormattedString>
                                             </Label.FormattedText>
@@ -139,7 +141,7 @@
                             BindableLayout.ItemsSource="{Binding Receta.Pasos}"
                             Spacing="14">
                             <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="models:Paso">
+                                <DataTemplate x:DataType="dtos:PasoDto">
                                     <Grid ColumnDefinitions="32,*" ColumnSpacing="12">
                                         <Border
                                             HeightRequest="30"
@@ -150,7 +152,7 @@
                                             VerticalOptions="Start"
                                             HorizontalOptions="Center">
                                             <Label
-                                                Text="{Binding NumeroPaso}"
+                                                Text="{Binding Orden}"
                                                 TextColor="White"
                                                 FontAttributes="Bold"
                                                 FontSize="13"
@@ -159,7 +161,7 @@
                                         </Border>
                                         <Label
                                             Grid.Column="1"
-                                            Text="{Binding Instruccion}"
+                                            Text="{Binding Texto}"
                                             FontSize="14"
                                             TextColor="{AppThemeBinding Light=#2D3748, Dark=#E2E8F0}"
                                             LineBreakMode="WordWrap" />
