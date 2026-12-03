@@ -1,5 +1,6 @@
 using CookieCraft.BlazorDashboard.Components;
 using CookieCraft.BlazorDashboard.Data;
+using CookieCraft.BlazorDashboard.Endpoints;
 using CookieCraft.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 using Syncfusion.Blazor;
@@ -97,21 +98,8 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-// API mínima: lista de recetas (sin detalle pesado).
-app.MapGet("/api/recetas", async (CookieCraftDbContext db) =>
-    await db.Recetas.AsNoTracking().ToListAsync());
-
-// Detalle de una receta con ingredientes y pasos.
-app.MapGet("/api/recetas/{id:int}", async (int id, CookieCraftDbContext db) =>
-{
-    var receta = await db.Recetas
-        .AsNoTracking()
-        .Include(r => r.Ingredientes)
-        .Include(r => r.Pasos)
-        .FirstOrDefaultAsync(r => r.Id == id);
-
-    return receta is null ? Results.NotFound() : Results.Ok(receta);
-});
+// API CRUD de recetas (/api/recetas).
+app.MapRecetasEndpoints();
 
 app.Run();
 

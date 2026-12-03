@@ -1,0 +1,66 @@
+@baseUrl = http://localhost:5149
+
+### Listar recetas
+GET {{baseUrl}}/api/recetas
+
+### Obtener receta por id (200)
+GET {{baseUrl}}/api/recetas/1
+
+### Obtener receta inexistente (404)
+GET {{baseUrl}}/api/recetas/99999
+
+### Crear receta válida (201)
+POST {{baseUrl}}/api/recetas
+Content-Type: application/json
+
+{
+  "id": 999,
+  "nombre": "Tarta de manzana",
+  "categoria": "Postres",
+  "tiempoPreparacion": 50,
+  "dificultad": "Media",
+  "porciones": 8
+}
+
+### Crear receta inválida (400)
+POST {{baseUrl}}/api/recetas
+Content-Type: application/json
+
+{
+  "nombre": "",
+  "categoria": "",
+  "tiempoPreparacion": 0,
+  "dificultad": "Imposible",
+  "porciones": -1
+}
+
+### Actualizar receta existente (204) - ajusta el id
+PUT {{baseUrl}}/api/recetas/1
+Content-Type: application/json
+
+{
+  "id": 999,
+  "nombre": "Galletas de chocolate actualizadas",
+  "categoria": "Postres",
+  "tiempoPreparacion": 40,
+  "dificultad": "Fácil",
+  "porciones": 10
+}
+
+### Actualizar receta inexistente (404)
+PUT {{baseUrl}}/api/recetas/99999
+Content-Type: application/json
+
+{
+  "nombre": "No existe",
+  "categoria": "Postres",
+  "tiempoPreparacion": 10,
+  "dificultad": "Fácil",
+  "porciones": 2
+}
+
+### Eliminar receta (204) - ajusta el id
+DELETE {{baseUrl}}/api/recetas/1
+
+### Eliminar receta inexistente (404)
+DELETE {{baseUrl}}/api/recetas/99999
