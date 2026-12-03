@@ -34,8 +34,9 @@ public static class MauiProgram
 		builder.Services.AddSingleton<RecipeListViewModel>();
 		builder.Services.AddSingleton<RecetasViewModel>();
 		builder.Services.AddSingleton<FavoritesViewModel>();
-		// Transient: cada navegación al detalle crea un VM limpio con su propio id.
+		// Transient: cada navegación crea un VM limpio con su propio estado.
 		builder.Services.AddTransient<RecetaDetalleViewModel>();
+		builder.Services.AddTransient<RecetaFormViewModel>();
 
 		// Vistas: Transient porque Shell las resuelve desde el contenedor
 		// cada vez que crea el contenido de una pestaña (ContentTemplate).
@@ -46,6 +47,7 @@ public static class MauiProgram
 		builder.Services.AddTransient<MyRecipesPage>();
 		builder.Services.AddTransient<RecetasPage>();
 		builder.Services.AddTransient<RecetaDetallePage>();
+		builder.Services.AddTransient<RecetaFormPage>();
 
 #if DEBUG
 		builder.Logging.AddDebug();

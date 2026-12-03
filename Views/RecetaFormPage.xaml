@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="CookieCraft.Views.RecetaFormPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:CookieCraft.ViewModels"
+    x:DataType="vm:RecetaFormViewModel"
+    Shell.NavBarIsVisible="False"
+    Title="{Binding TituloPagina}"
+    BackgroundColor="{AppThemeBinding Light=#F5F7FA, Dark=#121212}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16" Spacing="16">
+
+            <!-- Encabezado -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Button
+                    Text="←"
+                    Command="{Binding CancelarCommand}"
+                    BackgroundColor="Transparent"
+                    TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}"
+                    FontSize="22"
+                    Padding="0"
+                    WidthRequest="44"
+                    HeightRequest="44" />
+                <Label
+                    Grid.Column="1"
+                    Text="{Binding TituloPagina}"
+                    FontSize="28"
+                    FontAttributes="Bold"
+                    VerticalOptions="Center"
+                    TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}" />
+            </Grid>
+
+            <!-- Mensaje general de error -->
+            <Border
+                IsVisible="{Binding TieneMensajeError}"
+                Padding="12"
+                BackgroundColor="{AppThemeBinding Light=#FEE2E2, Dark=#3B1A1A}"
+                Stroke="#EF4444"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 10">
+                <Label
+                    Text="{Binding MensajeError}"
+                    TextColor="{AppThemeBinding Light=#991B1B, Dark=#FCA5A5}"
+                    FontSize="13" />
+            </Border>
+
+            <!-- Nombre -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Nombre" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#2D3748, Dark=#E2E8F0}" />
+                <Entry
+                    Text="{Binding Nombre}"
+                    Placeholder="Ej. Pasta carbonara"
+                    MaxLength="100"
+                    TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}"
+                    PlaceholderColor="{AppThemeBinding Light=#A0AEC0, Dark=#718096}" />
+                <Label
+                    Text="{Binding ErrorNombre}"
+                    IsVisible="{Binding TieneErrorNombre}"
+                    TextColor="#DC2626"
+                    FontSize="12" />
+            </VerticalStackLayout>
+
+            <!-- Categoría -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Categoría" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#2D3748, Dark=#E2E8F0}" />
+                <Entry
+                    Text="{Binding Categoria}"
+                    Placeholder="Ej. Postres"
+                    MaxLength="50"
+                    TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}"
+                    PlaceholderColor="{AppThemeBinding Light=#A0AEC0, Dark=#718096}" />
+                <Label
+                    Text="{Binding ErrorCategoria}"
+                    IsVisible="{Binding TieneErrorCategoria}"
+                    TextColor="#DC2626"
+                    FontSize="12" />
+            </VerticalStackLayout>
+
+            <!-- Tiempo de preparación -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Tiempo de preparación (min)" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#2D3748, Dark=#E2E8F0}" />
+                <Entry
+                    Text="{Binding TiempoPreparacion}"
+                    Placeholder="Ej. 30"
+                    Keyboard="Numeric"
+                    TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}"
+                    PlaceholderColor="{AppThemeBinding Light=#A0AEC0, Dark=#718096}" />
+                <Label
+                    Text="{Binding ErrorTiempoPreparacion}"
+                    IsVisible="{Binding TieneErrorTiempoPreparacion}"
+                    TextColor="#DC2626"
+                    FontSize="12" />
+            </VerticalStackLayout>
+
+            <!-- Dificultad -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Dificultad" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#2D3748, Dark=#E2E8F0}" />
+                <Picker
+                    ItemsSource="{Binding Dificultades}"
+                    SelectedItem="{Binding Dificultad}"
+                    TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}"
+                    Title="Selecciona dificultad" />
+                <Label
+                    Text="{Binding ErrorDificultad}"
+                    IsVisible="{Binding TieneErrorDificultad}"
+                    TextColor="#DC2626"
+                    FontSize="12" />
+            </VerticalStackLayout>
+
+            <!-- Porciones -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Porciones" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#2D3748, Dark=#E2E8F0}" />
+                <Entry
+                    Text="{Binding Porciones}"
+                    Placeholder="Ej. 4"
+                    Keyboard="Numeric"
+                    TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}"
+                    PlaceholderColor="{AppThemeBinding Light=#A0AEC0, Dark=#718096}" />
+                <Label
+                    Text="{Binding ErrorPorciones}"
+                    IsVisible="{Binding TieneErrorPorciones}"
+                    TextColor="#DC2626"
+                    FontSize="12" />
+            </VerticalStackLayout>
+
+            <!-- Indicador de carga -->
+            <ActivityIndicator
+                IsVisible="{Binding Ocupado}"
+                IsRunning="{Binding Ocupado}"
+                Color="#FF6B35"
+                HeightRequest="40"
+                WidthRequest="40"
+                HorizontalOptions="Center" />
+
+            <!-- Botones -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,8,0,20">
+                <Button
+                    Text="Cancelar"
+                    Command="{Binding CancelarCommand}"
+                    IsEnabled="{Binding NoOcupado}"
+                    BackgroundColor="{AppThemeBinding Light=#E2E8F0, Dark=#2D3748}"
+                    TextColor="{AppThemeBinding Light=#1A202C, Dark=#F7FAFC}"
+                    CornerRadius="10"
+                    Padding="14,12" />
+                <Button
+                    Grid.Column="1"
+                    Text="Guardar"
+                    Command="{Binding GuardarCommand}"
+                    IsEnabled="{Binding NoOcupado}"
+                    BackgroundColor="#FF6B35"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="10"
+                    Padding="14,12" />
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

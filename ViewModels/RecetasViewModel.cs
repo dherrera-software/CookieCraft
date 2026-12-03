@@ -71,12 +71,59 @@ public partial class RecetasViewModel : ObservableObject
         }
     }
 
-    /// <summary>Navega al detalle pasando el id de la receta seleccionada.</summary>
+    /// <summary>Navega al formulario en modo creación.</summary>
     [RelayCommand]
-    private static async Task IrADetalleAsync(RecetaCardItem? item)
+    private static async Task NuevaRecetaAsync()
+    {
+        await Shell.Current.GoToAsync("recetaForm?id=0");
+    }
+
+    /// <summary>Navega al formulario en modo edición.</summary>
+    [RelayCommand]
+    private static async Task EditarAsync(RecetaCardItem? item)
     {
         if (item is null) return;
-        await Shell.Current.GoToAsync($"recetaDetalle?id={item.Id}");
+        await Shell.Current.GoToAsync($"recetaForm?id={item.Id}");
+    }
+
+    /// <summary>Elimina una receta tras confirmar con el usuario.</summary>
+    [RelayCommand]
+    private async Task EliminarAsync(RecetaCardItem? item)
+    {
+        if (item is null || Ocupado) return;
+
+        bool confirmar = await Shell.Current.DisplayAlertAsync(
+            "Eliminar receta",
+            $"¿Seguro que deseas eliminar \"{item.Nombre}\"?",
+            "Eliminar",
+            "Cancelar");
+
+        if (!confirmar) return;
+
+        Ocupado = true;
+        try
+        {
+            var resultado = await _recetasService.EliminarAsync(item.Id);
+            if (!resultado.Exito)
+            {
+                await Shell.Current.DisplayAlertAsync("Error", resultado.Error ?? "No se pudo eliminar la receta.", "OK");
+                return;
+            }
+
+            await CargarAsync(CancellationToken.None);
+        }
+        finally
+        {
+            Ocupado = false;
+        }
+    }
+
+    /// <summary>Recarga la lista (usado al volver del formulario).</summary>
+    [RelayCommand]
+    private async Task RecargarAsync()
+    {
+        if (Ocupado) return;
+        await CargarAsync(CancellationToken.None);
     }
 
     private void CargarLista(IEnumerable<RecetaCardItem> items)

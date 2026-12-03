@@ -10,6 +10,10 @@
     Title="Recetas"
     BackgroundColor="{AppThemeBinding Light=#F5F7FA, Dark=#121212}">
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Nueva receta" Command="{Binding NuevaRecetaCommand}" />
+    </ContentPage.ToolbarItems>
+
     <Grid Padding="20,16" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="14">
 
         <!-- Encabezado atractivo (sin redundar con la pestaña) -->
@@ -79,9 +83,7 @@
             <CollectionView
                 IsVisible="{Binding NoOcupado}"
                 ItemsSource="{Binding Recetas}"
-                SelectionMode="Single"
-                SelectionChangedCommand="{Binding IrADetalleCommand}"
-                SelectionChangedCommandParameter="{Binding SelectedItem, Source={RelativeSource Self}}">
+                SelectionMode="None">
 
                 <CollectionView.ItemsLayout>
                     <LinearItemsLayout ItemSpacing="14" Orientation="Vertical" />
@@ -89,19 +91,31 @@
 
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="viewmodels:RecetaCardItem">
-                        <Border
-                            Padding="0"
-                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                            Stroke="{AppThemeBinding Light=#E8ECF0, Dark=#2D3748}"
-                            StrokeThickness="1"
-                            StrokeShape="RoundRectangle 18">
+                        <SwipeView>
+                            <SwipeView.RightItems>
+                                <SwipeItems Mode="Reveal">
+                                    <SwipeItem
+                                        x:DataType="{x:Null}"
+                                        Text="Eliminar"
+                                        BackgroundColor="#EF4444"
+                                        Command="{Binding Source={x:Reference PaginaRecetas}, Path=BindingContext.EliminarCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </SwipeItems>
+                            </SwipeView.RightItems>
 
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer
-                                    x:DataType="{x:Null}"
-                                    Command="{Binding Source={x:Reference PaginaRecetas}, Path=BindingContext.IrADetalleCommand}"
-                                    CommandParameter="{Binding .}" />
-                            </Border.GestureRecognizers>
+                            <Border
+                                Padding="0"
+                                BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                                Stroke="{AppThemeBinding Light=#E8ECF0, Dark=#2D3748}"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 18">
+
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        x:DataType="{x:Null}"
+                                        Command="{Binding Source={x:Reference PaginaRecetas}, Path=BindingContext.EditarCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
 
                             <Border.Shadow>
                                 <Shadow
@@ -222,7 +236,8 @@
 
                                 </VerticalStackLayout>
                             </Grid>
-                        </Border>
+                            </Border>
+                        </SwipeView>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
 

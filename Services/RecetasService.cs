@@ -43,4 +43,114 @@ public class RecetasService
         return await _httpClient.GetFromJsonAsync<Receta>(
             $"api/recetas/{id}", cancellationToken);
     }
+
+    /// <summary>
+    /// Obtiene una receta por Id con manejo de errores controlado.
+    /// </summary>
+    public async Task<ResultadoApi<Receta>> ObtenerPorIdAsync(int id, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var receta = await _httpClient.GetFromJsonAsync<Receta>(
+                $"api/recetas/{id}", cancellationToken);
+
+            if (receta is null)
+            {
+                return ResultadoApi<Receta>.Fallo("No se encontró la receta.");
+            }
+
+            return ResultadoApi<Receta>.Ok(receta);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            return ResultadoApi<Receta>.Fallo("No se pudo conectar con el servidor.");
+        }
+    }
+
+    /// <summary>
+    /// Crea una receta nueva en la API.
+    /// </summary>
+    public async Task<ResultadoApi<Receta>> CrearAsync(Receta receta, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var response = await _httpClient.PostAsJsonAsync("api/recetas", receta, cancellationToken);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var creada = await response.Content.ReadFromJsonAsync<Receta>(cancellationToken: cancellationToken);
+                return ResultadoApi<Receta>.Ok(creada);
+            }
+
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            {
+                return ResultadoApi<Receta>.Fallo("Datos inválidos. Revisa los campos del formulario.");
+            }
+
+            return ResultadoApi<Receta>.Fallo("No se pudo crear la receta.");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            return ResultadoApi<Receta>.Fallo("No se pudo conectar con el servidor.");
+        }
+    }
+
+    /// <summary>
+    /// Actualiza una receta existente en la API.
+    /// </summary>
+    public async Task<ResultadoApi> ActualizarAsync(int id, Receta receta, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var response = await _httpClient.PutAsJsonAsync($"api/recetas/{id}", receta, cancellationToken);
+
+            if (response.IsSuccessStatusCode)
+            {
+                return ResultadoApi.Ok();
+            }
+
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                return ResultadoApi.Fallo("No se encontró la receta para actualizar.");
+            }
+
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            {
+                return ResultadoApi.Fallo("Datos inválidos. Revisa los campos del formulario.");
+            }
+
+            return ResultadoApi.Fallo("No se pudo actualizar la receta.");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            return ResultadoApi.Fallo("No se pudo conectar con el servidor.");
+        }
+    }
+
+    /// <summary>
+    /// Elimina una receta por Id.
+    /// </summary>
+    public async Task<ResultadoApi> EliminarAsync(int id, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var response = await _httpClient.DeleteAsync($"api/recetas/{id}", cancellationToken);
+
+            if (response.IsSuccessStatusCode)
+            {
+                return ResultadoApi.Ok();
+            }
+
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                return ResultadoApi.Fallo("No se encontró la receta para eliminar.");
+            }
+
+            return ResultadoApi.Fallo("No se pudo eliminar la receta.");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            return ResultadoApi.Fallo("No se pudo conectar con el servidor.");
+        }
+    }
 }

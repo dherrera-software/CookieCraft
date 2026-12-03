@@ -12,4 +12,15 @@ public partial class RecetasPage : ContentPage
         // Se asigna aquí porque la página se construye con DI, no con XAML.
         BindingContext = viewModel;
     }
+
+    // Recarga la lista al volver del formulario de crear/editar.
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        if (BindingContext is RecetasViewModel viewModel)
+        {
+            viewModel.RecargarCommand.Execute(null);
+        }
+    }
 }

@@ -12,5 +12,6 @@ public partial class AppShell : Shell
 		//
 		// Rutas "sueltas": páginas a las que se navega con GoToAsync.
 		Routing.RegisterRoute("recetaDetalle", typeof(Views.RecetaDetallePage));
+		Routing.RegisterRoute("recetaForm", typeof(Views.RecetaFormPage));
 	}
 }
